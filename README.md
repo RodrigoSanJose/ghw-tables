@@ -79,7 +79,8 @@ Here $h_d(n)$ is the smaller of the Hilbert functions in degree $d$ of two expli
 $Z_n^-, Z_n^+ \subseteq \mathbb{P}^m(\mathbb{F}_q)$ with $n$ points, built by filling affine spaces and their
 points at infinity. It is computed with the recursion of [SJ26, Prop. 6.6]. The bound comes from the
 subcode of polynomials vanishing on the corresponding set. Equality holds for $d < q$, and
-[SJ26, Conj. 6.9] states that it always holds.
+[SJ26, Conj. 6.9] states that it always holds. If the results of [SJ26b, Thm. 1.1] hold, the exact
+value of each weight shown as a range would be the upper bound given in the tables.
 
 ### Lower bounds
 
@@ -280,6 +281,8 @@ The tables are archived on Zenodo with the DOI
 * **[SJ26]** R. San-José, *Common zeros of homogeneous polynomials and the weight hierarchy of
   projective Reed–Muller codes*, arXiv:2611.08203 (2026).
   [doi:10.48550/arXiv.2611.08203](https://doi.org/10.48550/arXiv.2611.08203).
+* **[SJ26b]** R. San-José, *The weight hierarchy of projective Reed–Muller codes*, arXiv:2612.15073 (2026).
+  [doi:10.48550/arXiv.2612.15073](https://doi.org/10.48550/arXiv.2612.15073).
 * **[Sør91]** A. B. Sørensen, *Projective Reed–Muller codes*, IEEE Trans. Inform. Theory 37(6) (1991), 1567–1576.
   [doi:10.1109/18.104317](https://doi.org/10.1109/18.104317).
 * **[Wei91]** V. K. Wei, *Generalized Hamming weights for linear codes*,

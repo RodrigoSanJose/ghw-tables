@@ -363,7 +363,7 @@ function showExplanation(q, d, m, r) {
 			+ explain(upperReason, q, d, m, r, upper, code.k) + "</p>";
 	}
 	if (lower < upper && upperReason.rule === "SJ26 Thm. 6.7") {
-		html += "<p>[SJ26, Conj. 6.9] predicts that " + math(name + " = " + upper) + ".</p>";
+		html += "<p>If the results of [SJ26b, Thm. 1.1] hold, the exact value is given by " + math(name + " = " + upper) + ".</p>";
 	}
 	html += '<p class="ghw-permalink">Link to this entry: <a href="' + address(q, m, d, r) + '"'
 		+ analyticsAttributes("Entry permalink", q, m, d, r) + '>'
