@@ -14,9 +14,9 @@
 		<title>Generalized Hamming weights of projective Reed–Muller codes</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Bounds and exact values for the generalized Hamming weights of projective Reed–Muller codes, with a justification for every value." />
+		<meta name="description" content="Exact generalized Hamming weights of projective Reed–Muller codes, with a justification for every value." />
 		<link rel="stylesheet" href="/assets/css/main.css" />
-		<link rel="stylesheet" href="ghw.css?v=6" />
+		<link rel="stylesheet" href="ghw.css?v=7" />
 		<!-- ghw.js needs this list of the tables: start downloading it now. -->
 		<link rel="preload" href="data/index.json" as="fetch" crossorigin="anonymous" />
 
@@ -91,16 +91,16 @@
 						<h2>Generalized Hamming weights of projective Reed–Muller codes</h2>
 					</header>
 					<p>
-						Bounds and exact values for the generalized Hamming weights
+						Exact values for the generalized Hamming weights
 						<span class="math">\(d_r(\mathrm{PRM}_q(d,m))\)</span> of projective Reed–Muller codes.
 						Choose <span class="math">\(q\)</span> and <span class="math">\(m\)</span>: each block below is a code
 						<span class="math">\(\mathrm{PRM}_q(d,m)\)</span>, and the entry in row <span class="math">\(i\)</span> and
 						column <span class="math">\(j\)</span> is the weight <span class="math">\(d_{i+j}\)</span>.
-						A single number is the exact value, and <span class="ghw-open-sample">a–b</span>
-						means <span class="math">\(a \le d_r \le b\)</span>.
-						If the results of [SJ26b, Thm. 1.1] hold, the exact value of each weight shown as a range
-						would be its upper bound <span class="math">\(b\)</span>.
-						<strong>Click on any entry</strong> to see where its bounds come from.
+						[SJ26b, Thm. 1.1] proves [SJ26, Conj. 6.9] and determines every weight in the tables.
+						<span id="ghw-settled-legend"><span class="ghw-settled-sample">Highlighted entries</span>
+						are the <span id="ghw-settled-total">53,661</span> weights the earlier bounds left open.</span>
+						<strong>Click on any entry</strong> to see its justification and, for a highlighted entry,
+						the best lower bound before [SJ26b].
 					</p>
 
 					<div class="ghw-controls" data-analytics-section="GHW tables / Controls">
@@ -122,14 +122,13 @@
 						<h2>Where the bounds come from</h2>
 					</header>
 					<ul>
-						<li><strong>Exact values.</strong> The complete hierarchy for <span class="math">\(d &lt; q\)</span> [SJ26, Thm. 1.2]
+						<li><strong>Earlier exact values.</strong> The complete hierarchy for <span class="math">\(d &lt; q\)</span> [SJ26, Thm. 1.2]
 							(conjectured by Beelen, Datta and Ghorpade [BDG22]),
 							for <span class="math">\((m-1)(q-1) &lt; d &lt; m(q-1)\)</span> [SJ26, Cor. 4.2], and for <span class="math">\(d \ge m(q-1)\)</span>;
 							the minimum distance [Sør91]; and the first weights for the degrees of [SJ26, Prop. 6.12].</li>
 						<li><strong>Upper bound.</strong> The bound <span class="math">\(B_r(q,d,m)\)</span> of [SJ26, Thm. 6.7], valid in every degree.
-							It is sharp for <span class="math">\(d &lt; q\)</span>.
-							The preprint [SJ26b, Thm. 1.1] claims sharpness in every degree, as conjectured in [SJ26, Conj. 6.9].</li>
-						<li><strong>Lower bound.</strong> The recursive bound of [SJ24, Thm. 7], applied with the best bounds known for
+							[SJ26b, Thm. 1.1] proves [SJ26, Conj. 6.9], so <span class="math">\(d_r = B_r(q,d,m)\)</span> for every weight.</li>
+						<li><strong>Lower bound.</strong> The recursive bound of [SJ24, Thm. 7], applied with the best bounds from earlier results for
 							<span class="math">\(\mathrm{PRM}_q(d,m-1)\)</span> and <span class="math">\(\mathrm{PRM}_q(d-q+1,m-1)\)</span>.</li>
 						<li><strong>Duality.</strong> Wei duality [Wei91; SJ24, Thm. 9] between <span class="math">\(\mathrm{PRM}_q(d,m)\)</span>
 							and its dual, which is <span class="math">\(\mathrm{PRM}_q(m(q-1)-d,m)\)</span>, plus the all-ones vector when <span class="math">\(q-1\)</span> divides <span class="math">\(d\)</span> [Sør91],
@@ -146,7 +145,7 @@
 					<h3 id="cite">How to cite</h3>
 					<div id="ghw-citation" data-analytics-section="GHW tables / Citation">
 					<p class="ghw-cite-text">
-						If you use these tables, please consider citing them and the papers [SJ24,SJ26] where the main bounds are proved.
+						If you use these tables, please consider citing them and the papers [SJ24, SJ26, SJ26b].
 						The tables are archived on Zenodo with the DOI
 						<a href="https://doi.org/10.5281/zenodo.24020768" target="_blank" rel="noopener noreferrer" data-publication-title="Tables of generalized Hamming weights of projective Reed-Muller codes" data-publication-short="GHW tables" data-link-type="Zenodo archive">10.5281/zenodo.24020768</a>,
 						which always points to the latest version.

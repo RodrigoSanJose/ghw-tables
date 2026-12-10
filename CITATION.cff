@@ -2,10 +2,12 @@ cff-version: 1.2.0
 title: Tables of generalized Hamming weights of projective Reed-Muller codes
 message: >-
   If you use these tables, please cite them as below, together with the papers
-  where the main bounds are proved: R. San-José, A recursive construction for
+  where the main bounds and exact values are proved. R. San-José, A recursive construction for
   projective Reed-Muller codes, IEEE Trans. Inform. Theory 70(12) (2024),
-  8511-8523; and R. San-José, Common zeros of homogeneous polynomials and the
+  8511-8523. R. San-José, Common zeros of homogeneous polynomials and the
   weight hierarchy of projective Reed-Muller codes, arXiv:2611.08203 (2026).
+  R. San-José, The weight hierarchy of projective Reed-Muller codes,
+  arXiv:2612.15073 (2026).
 type: dataset
 authors:
   - given-names: Rodrigo
@@ -13,8 +15,9 @@ authors:
     affiliation: Virginia Tech
     orcid: 'https://orcid.org/0000-0002-0944-7584'
 abstract: >-
-  Bounds and exact values for the generalized Hamming weights of projective
-  Reed-Muller codes, with a justification for every value.
+  Exact generalized Hamming weights of projective Reed-Muller codes, with a
+  justification for each value and the previous lower bound for each weight
+  settled by arXiv:2612.15073.
 keywords:
   - generalized Hamming weights
   - weight hierarchy

@@ -9,7 +9,8 @@ It does the following:
   3. apply all the rules of src/rules.py to all the codes, again and again, until a full pass
      changes nothing;
   4. check that every lower bound is at most the corresponding upper bound;
-  5. print a summary, and write the tables for the website in docs/data/.
+  5. apply [SJ26b, Thm. 1.1] to the remaining open weights, saving their previous lower bounds;
+  6. print a summary, and write the tables for the website in docs/data/.
 
 Everything is computed from scratch every time, so never edit the files in docs/data/ by hand.
 
@@ -34,6 +35,7 @@ OUTPUT = REPOSITORY.joinpath("docs", "data")
 MANUAL_COLUMNS = ["q", "d", "m", "r", "lower", "upper", "source", "note"]
 REFERENCES_COLUMNS = ["key", "citation", "link"]
 REFERENCE_METADATA_COLUMNS = ["title", "short_title"]
+EXACT_WEIGHT_RULE = "SJ26b Thm. 1.1"
 
 
 def read_references(path):
@@ -146,10 +148,31 @@ def check(table):
     return counterexamples
 
 
-def print_report(table, counterexamples):
+def apply_exact_weights(table):
+    """Apply [SJ26b, Thm. 1.1] after the independent bounds reach a fixed point."""
+    open_entries = []
+    for code, r in all_entries(table):
+        q, d, m = code
+        upper = table.upper[code][r]
+        bound = B(q, d, m, r)
+        if upper != bound:
+            reason = table.upper_reason[code][r]
+            raise ValueError(f"d_{r}(PRM_{q}({d},{m})): upper bound {upper} from {reason} differs from "
+                             f"B_r = {bound}, the exact value by [SJ26b, Thm. 1.1].")
+        if table.lower[code][r] < upper:
+            open_entries.append((code, r))
+
+    for code, r in open_entries:
+        reason = {"rule": EXACT_WEIGHT_RULE, "previous": table.lower[code][r],
+                  "previous_reason": table.lower_reason[code][r]}
+        table.improve_lower(code, r, table.upper[code][r], reason)
+
+
+def print_report(table):
     """Print a summary of the tables."""
     weights = Counter()           # number of weights, for each q
     exact = Counter()             # number of exact weights, for each q
+    settled = Counter()           # number of weights settled by [SJ26b, Thm. 1.1], for each q
     lower_rules = Counter()       # how many lower bounds come from each rule
     upper_rules = Counter()
     trivial = 0
@@ -160,25 +183,22 @@ def print_report(table, counterexamples):
             exact[q] += 1
         lower_rule = table.lower_reason[code][r]["rule"]
         upper_rule = table.upper_reason[code][r]["rule"]
+        if lower_rule == EXACT_WEIGHT_RULE:
+            settled[q] += 1
         lower_rules[lower_rule] += 1
         upper_rules[upper_rule] += 1
         if lower_rule == "trivial" or upper_rule == "trivial":
             trivial += 1
 
     total, total_exact = sum(weights.values()), sum(exact.values())
-    print(f"\n{len(table.codes)} codes, {total} weights: {total_exact} exact, {total - total_exact} open.")
+    print(f"\n{len(table.codes)} codes, {total} weights: {total_exact} exact, "
+          f"including {sum(settled.values())} settled by [SJ26b, Thm. 1.1].")
     for q in sorted(weights):
-        print(f"  q = {q}: {weights[q]} weights, {exact[q]} exact, {weights[q] - exact[q]} open.")
+        print(f"  q = {q}: {weights[q]} weights, {exact[q]} exact, {settled[q]} settled by [SJ26b].")
     print("Lower bounds by rule: " + ", ".join(f"{rule}: {n}" for rule, n in lower_rules.most_common()))
     print("Upper bounds by rule: " + ", ".join(f"{rule}: {n}" for rule, n in upper_rules.most_common()))
     if trivial:
         print(f"WARNING: {trivial} weights still have a trivial bound.")
-    if counterexamples:
-        print("\nCOUNTEREXAMPLES TO [SJ26, Conj. 6.9]:")
-        for text in counterexamples:
-            print("  " + text)
-    else:
-        print("No counterexample to [SJ26, Conj. 6.9]: every upper bound is at least B_r(q, d, m).")
 
 
 def write_json(path, data):
@@ -207,7 +227,7 @@ def write_website_data(table, references, folder):
     index = {"references": references, "tables": []}
     for q, m in degrees:
         data = {"q": q, "m": m, "n": p(q, m), "codes": []}
-        exact = total = 0
+        exact = settled = total = 0
         for d in degrees[q, m]:
             code = (q, d, m)
             data["codes"].append({"d": d, "k": dim_PRM(q, d, m),
@@ -218,10 +238,12 @@ def write_website_data(table, references, folder):
                 total += 1
                 if table.is_exact(code, r):
                     exact += 1
+                    if table.lower_reason[code][r]["rule"] == EXACT_WEIGHT_RULE:
+                        settled += 1
         file_name = f"q{q}_m{m}.json"
         write_json(folder.joinpath(file_name), data)
         index["tables"].append({"q": q, "m": m, "n": p(q, m), "degrees": degrees[q, m], "file": file_name,
-                                "weights": total, "exact": exact})
+                                "weights": total, "exact": exact, "settled": settled})
     write_json(folder.joinpath("index.json"), index)
     print(f"\nWrote {len(index['tables'])} tables and index.json in {folder}.")
 
@@ -231,9 +253,16 @@ def main():
     references = read_references(REFERENCES)
     read_computed_values(table, MANUAL, references)
     passes = fill(table)
-    print(f"Nothing changed in pass {passes}, so the tables are complete.")
+    print(f"Nothing changed in pass {passes}, so the independent bounds are complete.")
     counterexamples = check(table)
-    print_report(table, counterexamples)
+    if counterexamples:
+        sys.exit("Upper bounds below the exact value from [SJ26b, Thm. 1.1]:\n  "
+                 + "\n  ".join(counterexamples))
+    try:
+        apply_exact_weights(table)
+    except ValueError as error:
+        sys.exit(str(error))
+    print_report(table)
     write_website_data(table, references, OUTPUT)
 
 

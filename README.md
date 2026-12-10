@@ -1,6 +1,6 @@
 # Tables of generalized Hamming weights
 
-Bounds and exact values for the generalized Hamming weights of projective Reed–Muller codes,
+Exact generalized Hamming weights of projective Reed–Muller codes, as determined by [SJ26b],
 with a justification for every value, in the spirit of [codetables.de](https://www.codetables.de).
 
 **The tables are available at [https://rodrigosanjose.github.io/ghw-tables/](https://rodrigosanjose.github.io/ghw-tables/)**, and every release is archived on Zenodo, [doi:10.5281/zenodo.24020768](https://doi.org/10.5281/zenodo.24020768) (see [Citation](#citation)).
@@ -40,18 +40,19 @@ All degrees $1 \le d \le m(q-1)+1$ (for $d > m(q-1)$ the code is the whole space
 | 13 | 1, 2, 3 | 2380 |
 | 16 | 1, 2, 3 | 4369 |
 
-For $q = 2$ every weight is known exactly. In that case $\mathrm{PRM}_2(d,m)$ is
+For $q = 2$ every weight was known exactly before [SJ26b]. In that case $\mathrm{PRM}_2(d,m)$ is
 $\mathrm{RM}_2(d,m+1)$ shortened at the origin.
 
 ## Where the bounds come from
 
-Theorem numbers refer to [SJ26] ([arXiv:2611.08203](https://arxiv.org/abs/2611.08203)) and to the
-published version of [SJ24].
+Theorem numbers refer to [SJ26] ([arXiv:2611.08203](https://arxiv.org/abs/2611.08203)),
+[SJ26b] ([arXiv:2612.15073](https://arxiv.org/abs/2612.15073)), and the published version of [SJ24].
 
 ### Exact values
 
 | Range | Value | Source |
 |---|---|---|
+| all degrees | $d_r = B_r(q,d,m)$ | [SJ26b, Thm. 1.1], which proves [SJ26, Conj. 6.9] |
 | $d < q$ | complete hierarchy | [SJ26, Thm. 1.2], conjectured by Beelen, Datta and Ghorpade [BDG22] |
 | $(m-1)(q-1) < d < m(q-1)$ | complete hierarchy | [SJ26, Cor. 4.2]: Wei duality [Wei91] and Sørensen's description of the dual [Sør91] |
 | $d = m(q-1)$ | $d_r = r + 1$ | the dual code is spanned by the all-ones vector [Sør91] |
@@ -78,9 +79,8 @@ d_r(\mathrm{PRM}_q(d,m)) \;\le\; B_r(q,d,m) = p_m - \max\{\, 0 \le n \le p_m : h
 Here $h_d(n)$ is the smaller of the Hilbert functions in degree $d$ of two explicit sets
 $Z_n^-, Z_n^+ \subseteq \mathbb{P}^m(\mathbb{F}_q)$ with $n$ points, built by filling affine spaces and their
 points at infinity. It is computed with the recursion of [SJ26, Prop. 6.6]. The bound comes from the
-subcode of polynomials vanishing on the corresponding set. Equality holds for $d < q$, and
-[SJ26, Conj. 6.9] states that it always holds. If the results of [SJ26b, Thm. 1.1] hold, the exact
-value of each weight shown as a range would be the upper bound given in the tables.
+subcode of polynomials vanishing on the corresponding set. Equality holds in every degree by
+[SJ26b, Thm. 1.1].
 
 ### Lower bounds
 
@@ -139,11 +139,13 @@ value of each weight shown as a range would be the upper bound given in the tabl
 
 ## How the tables are computed
 
-Every source above is a *rule*: it looks at one code, proposes bounds, and records why. The generator:
+The results used before [SJ26b] are implemented as *rules* that look at one code, propose bounds,
+and record why. The generator:
 
 1. starts from the trivial bounds $r \le d_r \le p_m$;
 2. applies all the rules to all the codes, by increasing $m$;
-3. repeats step 2 until a full pass changes nothing.
+3. repeats step 2 until a full pass changes nothing;
+4. applies [SJ26b, Thm. 1.1] to the weights still open and records their previous lower bounds and reasons.
 
 ## Adding a computed value
 
@@ -168,16 +170,16 @@ to add to `data/manual.csv`. It is the only file that needs SageMath, and nothin
 With SageMath and GHWs installed, from the repository folder:
 
 ```
-sage -python sage/compute.py 4 4 3        # the weights of PRM_4(4,3) that are not known in the tables
+sage -python sage/compute.py 4 4 3        # independently check the weights of PRM_4(4,3) left open by the earlier bounds
 sage -python sage/compute.py 4 4 3 7      # only d_7(PRM_4(4,3))
 sage -python sage/compute.py 3 4 3 all    # all the weights of PRM_3(4,3), to compare them with the tables
 ```
 
-When $d_r$ is not known, the tables give $a \le d_r \le b$ with $a < b$ and $b \le B_r(q,d,m)$, and
-[SJ26, Conj. 6.9] says that $d_r = B_r(q,d,m)$. So the script first asks `GHW_bound` whether $d_r \ge b$,
-which is usually much faster than computing $d_r$. If the answer is yes, then $d_r = b$, and the line
-for `data/manual.csv` only gives the lower bound $b$ (the upper bound is already in the tables). If the
-answer is no, the script computes $d_r$ with `GHW`, and reports a counterexample to the conjecture.
+For a weight that was still open before [SJ26b], the script first asks `GHW_bound` whether $d_r$ is at
+least the tabulated upper bound $B_r(q,d,m)$. This is usually much faster than computing $d_r$.
+If the answer is yes, the script independently verifies $d_r = B_r(q,d,m)$ and prints the lower bound
+for `data/manual.csv`. A no contradicts [SJ26b, Thm. 1.1] and indicates an error in the code or data.
+In that case the script computes $d_r$ with `GHW` to investigate the discrepancy.
 
 ## Using the code
 
@@ -234,7 +236,8 @@ A weight hierarchy is always stored as $(0, d_1, \dots, d_k)$, so that position 
 
 ## Citation
 
-If you use these tables, please consider citing them and the papers [SJ24,SJ26] where the main bounds are proved.
+If you use these tables, please consider citing them and the papers [SJ24, SJ26, SJ26b]
+where the main bounds and exact values are proved.
 
 The tables are archived on Zenodo with the DOI
 [10.5281/zenodo.24020768](https://doi.org/10.5281/zenodo.24020768), which always points to the latest version.

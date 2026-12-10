@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from copy import deepcopy
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent.joinpath("src")
@@ -20,8 +21,8 @@ sys.path.insert(0, str(SRC))
 
 import rules  # noqa: E402
 from formulas import B, dim_PRM, upper_bound_hierarchy  # noqa: E402
-from generate import (MANUAL, REFERENCES, check, fill, read_computed_values,  # noqa: E402
-                      read_references, write_website_data)
+from generate import (MANUAL, REFERENCES, apply_exact_weights, check, fill,  # noqa: E402
+                      read_computed_values, read_references, write_website_data)
 from parameters import codes  # noqa: E402
 from table import Table  # noqa: E402
 
@@ -141,6 +142,55 @@ class TestTables(unittest.TestCase):
         self.assertEqual(len(counterexamples), 1)
         self.assertIn("d_7(PRM_3(4,3))", counterexamples[0])
 
+    def test_apply_exact_weights_preserves_provenance(self):
+        """The theorem settles the open entries of SMALL after the other rules have finished."""
+        table = small_table()
+        self.assertEqual(check(table), [])
+        previous = deepcopy(table)
+
+        apply_exact_weights(table)
+
+        self.assertEqual(table.upper, previous.upper)
+        self.assertEqual(table.upper_reason, previous.upper_reason)
+        settled = 0
+        for code in table.codes:
+            self.assertEqual(tuple(table.lower[code]), upper_bound_hierarchy(*code), code)
+            self.assertEqual(table.lower[code], table.upper[code], code)
+            for r, old_lower in enumerate(previous.lower[code]):
+                old_reason = previous.lower_reason[code][r]
+                if previous.is_exact(code, r):
+                    self.assertEqual(table.lower_reason[code][r], old_reason, (code, r))
+                else:
+                    settled += 1
+                    self.assertEqual(table.lower_reason[code][r], {
+                        "rule": "SJ26b Thm. 1.1",
+                        "previous": old_lower,
+                        "previous_reason": old_reason,
+                    }, (code, r))
+        self.assertGreater(settled, 0)
+
+    def test_apply_exact_weights_rejects_a_counterexample(self):
+        """The theorem step stops when an independently obtained upper bound is below B_r."""
+        table = small_table(HEADER + "3,4,3,7,,15,SJ25,an invented value\n")
+
+        with self.assertRaises(ValueError):
+            apply_exact_weights(table)
+
+    def test_apply_exact_weights_validates_every_upper_bound_first(self):
+        """A missing B_r at the end of the table leaves the earlier bounds and reasons intact."""
+        table = small_table()
+        code = table.codes[-1]
+        table.upper[code][-1] += 1
+        previous = deepcopy(table)
+
+        with self.assertRaises(ValueError):
+            apply_exact_weights(table)
+
+        self.assertEqual(table.lower, previous.lower)
+        self.assertEqual(table.lower_reason, previous.lower_reason)
+        self.assertEqual(table.upper, previous.upper)
+        self.assertEqual(table.upper_reason, previous.upper_reason)
+
     def test_conjecture_is_consistent_with_all_the_rules(self):
         """[SJ26, Conj. 6.9] says that d_r = B_r for every code.  If it were true, the table with
         lower = upper = B_r for every code of the tables (the whole range, not only SMALL) would be
@@ -195,6 +245,7 @@ class TestTables(unittest.TestCase):
     def test_website_files(self):
         """The files for the website contain the table, and the same table gives the same files."""
         table = small_table()
+        apply_exact_weights(table)
         references = read_references(REFERENCES)
         with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
             with redirect_stdout(io.StringIO()):
@@ -208,6 +259,12 @@ class TestTables(unittest.TestCase):
             self.assertEqual((code["lower"][7], code["upper"][7]), (16, 16))
             index = json.loads(Path(first).joinpath("index.json").read_text())
             self.assertIn("SJ24", index["references"])
+            for info in index["tables"]:
+                data = json.loads(Path(first).joinpath(info["file"]).read_text())
+                settled = sum(reason["rule"] == "SJ26b Thm. 1.1"
+                              for code in data["codes"] for reason in code["lower_reason"][1:])
+                self.assertEqual(info["settled"], settled, info["file"])
+                self.assertEqual(info["exact"], info["weights"], info["file"])
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@
 
 const COLUMNS = 10;            // row i and column j of a grid hold d_{i+j}, for j = 1, ..., 10
 const EXPANDED_UP_TO = 60;     // codes with at most this many weights are shown expanded
+const SETTLED_RULE = "SJ26b Thm. 1.1";
 
 let index = null;              // the contents of data/index.json
 const downloaded = {};         // file name -> its contents (a promise), for the files already requested
@@ -223,6 +224,9 @@ function explain(reason, q, d, m, r, value, k) {
 			+ ", supported on the remaining " + math("p_m - n = " + value) + " points.";
 	}
 
+	case SETTLED_RULE:
+		return "[SJ26b, Thm. 1.1] proves that " + math("d_r = B_r(q,d,m) = " + value) + ".";
+
 	case "SJ24 Thm. 7": {
 		const a = reason.alpha, g = reason.gamma;
 		return "By the recursive bound [SJ24, Thm. 7], " + math("d_r \\ge \\min_{(\\alpha,\\gamma) \\in Y} B_{\\alpha,\\gamma}")
@@ -354,16 +358,20 @@ function showExplanation(q, d, m, r) {
 		html += "<h3>" + math(lower + " \\le " + name + " \\le " + upper) + "</h3>";
 	}
 	const lowerReason = code.lower_reason[r], upperReason = code.upper_reason[r];
-	if (lower === upper && sameReason(lowerReason, upperReason)) {
+	if (lower === upper && lowerReason.rule === SETTLED_RULE) {
+		html += '<p class="ghw-settled-exact"><span class="ghw-kind">Exact value.</span> '
+			+ explain(upperReason, q, d, m, r, upper, code.k) + " "
+			+ explain(lowerReason, q, d, m, r, lower, code.k) + "</p>";
+		html += '<p class="ghw-previous-bound"><span class="ghw-kind">Before [SJ26b], the best lower bound was '
+			+ math(String(lowerReason.previous)) + ".</span> "
+			+ explain(lowerReason.previous_reason, q, d, m, r, lowerReason.previous, code.k) + "</p>";
+	} else if (lower === upper && sameReason(lowerReason, upperReason)) {
 		html += '<p><span class="ghw-kind">Exact value.</span> ' + explain(lowerReason, q, d, m, r, lower, code.k) + "</p>";
 	} else {
 		html += '<p><span class="ghw-kind">Lower bound ' + lower + ".</span> "
 			+ explain(lowerReason, q, d, m, r, lower, code.k) + "</p>";
 		html += '<p><span class="ghw-kind">Upper bound ' + upper + ".</span> "
 			+ explain(upperReason, q, d, m, r, upper, code.k) + "</p>";
-	}
-	if (lower < upper && upperReason.rule === "SJ26 Thm. 6.7") {
-		html += "<p>If the results of [SJ26b, Thm. 1.1] hold, the exact value is given by " + math(name + " = " + upper) + ".</p>";
 	}
 	html += '<p class="ghw-permalink">Link to this entry: <a href="' + address(q, m, d, r) + '"'
 		+ analyticsAttributes("Entry permalink", q, m, d, r) + '>'
@@ -394,10 +402,13 @@ function gridHTML(q, m, code) {
 				html += "<div></div>";
 				continue;
 			}
-			const open = code.lower[r] !== code.upper[r] ? " ghw-open" : "";
-			html += '<a class="ghw-cell' + open + '" id="entry-' + code.d + "-" + r + '" href="'
+			const bounded = code.lower[r] !== code.upper[r];
+			const settled = !bounded && code.lower_reason[r].rule === SETTLED_RULE;
+			const statusClass = bounded ? " ghw-open" : settled ? " ghw-settled" : "";
+			const description = settled ? ' aria-describedby="ghw-settled-legend"' : "";
+			html += '<a class="ghw-cell' + statusClass + '" id="entry-' + code.d + "-" + r + '" href="'
 				+ address(q, m, code.d, r) + '" title="d_' + r + '"'
-				+ analyticsAttributes("Open explanation", q, m, code.d, r) + '>' + entryText(code, r) + "</a>";
+				+ description + analyticsAttributes("Open explanation", q, m, code.d, r) + '>' + entryText(code, r) + "</a>";
 		}
 	}
 	return '<div class="ghw-grid">' + html + "</div>";
@@ -448,7 +459,8 @@ function drawTable() {
 	summary.innerHTML = "Length " + math("p_" + m + " = " + data.n) + ". Codes " + math(PRM(q, "d", m))
 		+ " with " + math("1 \\le d \\le " + Math.max(...info.degrees)) + ": " + info.weights + " weights, "
 		+ info.exact + " known exactly"
-		+ (info.exact < info.weights ? ", " + (info.weights - info.exact) + " only bounded." : ".")
+		+ (info.exact < info.weights ? ", " + (info.weights - info.exact) + " only bounded" : "")
+		+ (info.settled ? ", " + info.settled + " settled by [SJ26b]" : "") + "."
 		+ (q === 2 ? " Note: for " + math("q=2") + " PRM codes are shortened RM codes at the origin." : "")
 		+ ' <span class="ghw-all-toggles" data-analytics-section="GHW tables / Controls">'
 		+ '<button type="button" class="ghw-all-toggle" data-show="true"' + analyticsAttributes("Show all weights", q, m)
@@ -631,6 +643,8 @@ async function start() {
 		document.getElementById("ghw-loading").textContent = "The tables could not be loaded.";
 		return;
 	}
+	const settled = index.tables.reduce((sum, table) => sum + (table.settled || 0), 0);
+	document.getElementById("ghw-settled-total").textContent = settled.toLocaleString("en-US");
 	drawReferences();
 	const codes = document.getElementById("ghw-codes");
 	codes.addEventListener("click", event => {
